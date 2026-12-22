@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Fixed
-- Nothing yet
+- Plugin URL in `plugin.php` now points to the correct GitHub repository, so update checkers find new releases (#2)
 
 ## [2.0.0] - 2025-12-16
 
