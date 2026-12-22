@@ -17,6 +17,6 @@ return array(
     'name' =>           'Tab Swap',
     'author' =>         'Markus Michalski',
     'description' =>    'Swaps Reply and Internal Note tabs in ticket view, making Internal Note the default active tab',
-    'url' =>            'https://github.com/markusmichalski/osticket-plugins',
+    'url' =>            'https://github.com/markus-michalski/osticket-tab-swap',
     'plugin' =>         'class.TabSwapPlugin.php:TabSwapPlugin'
 );
