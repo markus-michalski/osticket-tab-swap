@@ -308,9 +308,13 @@ for (const [name, change] of Object.entries(INCOMPLETE)) {
 }
 
 test('the tabs stay unchanged without jQuery', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
     await open(page, { html: `<body>${ticketView()}</body>` });
     await expect(page.locator('#response-tabs > li > a')).toHaveText(['Post Reply', 'Post Internal Note']);
     await expect(page.locator('#response-tabs > li.active > a')).toHaveAttribute('href', '#reply');
+    // osTicket's own scripts fail here with "$ is not defined"
+    expect(errors).not.toContain('jQuery is not defined');
 });
 
 test('a ticket without reply permission stays unchanged', async ({ page }) => {

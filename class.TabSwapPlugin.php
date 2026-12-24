@@ -85,8 +85,13 @@ class TabSwapPlugin extends Plugin {
                 'enabled' => 1
             );
 
-            // osTicket returns the instance even when it could not save the settings
-            if (!$this->addInstance($vars, $errors) || $errors) {
+            // osTicket returns the instance even when it could not save the settings. The
+            // instance is then switched off, and the reason can be missing.
+            $instance = $this->addInstance($vars, $errors);
+            if (!$instance || !$instance->isEnabled()) {
+                if (!$errors) {
+                    $errors['err'] = __('Unable to save the plugin settings.');
+                }
                 // Log failure in debug mode only (avoid information disclosure)
                 if (defined('DEBUG') && DEBUG && function_exists('error_log')) {
                     error_log('Tab Swap Plugin: Failed to set up the instance');
