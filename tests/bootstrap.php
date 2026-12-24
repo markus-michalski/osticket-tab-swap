@@ -17,6 +17,11 @@ if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', '/');
 }
 
+// osTicket's translation function
+function __($text) {
+    return $text;
+}
+
 // Mock osTicket classes for testing (order matters!)
 
 class PluginConfig {
@@ -42,6 +47,9 @@ class PluginConfig {
 class Plugin {
     protected $config;
 
+    /** @var array<int, array<string, mixed>> Added instances */
+    public $instances = [];
+
     public function __construct() {
         $this->config = new PluginConfig();
     }
@@ -52,6 +60,28 @@ class Plugin {
 
     public function getPluginUrl() {
         return '/include/plugins/tab-swap';
+    }
+
+    public function getName() {
+        return 'Tab Swap';
+    }
+
+    public function getNumInstances() {
+        return count($this->instances);
+    }
+
+    public function isMultiInstance() {
+        return true;
+    }
+
+    public function canAddInstance() {
+        return !$this->getNumInstances() || $this->isMultiInstance();
+    }
+
+    // Like osTicket: does not ask canAddInstance(), only the button does
+    public function addInstance($vars, &$errors) {
+        $this->instances[] = $vars;
+        return true;
     }
 }
 

@@ -23,15 +23,15 @@ class EnableTest extends TestCase
      */
     public function it_creates_an_active_instance_with_the_swap_enabled(): void
     {
-        $plugin = $this->createPlugin(0);
+        $plugin = new \TabSwapPlugin();
 
         $this->assertTrue($plugin->enable());
 
-        $this->assertCount(1, $plugin->addedInstances);
-        $this->assertSame('Tab Swap', $plugin->addedInstances[0]['name']);
-        $this->assertSame(1, $plugin->addedInstances[0]['isactive']);
-        $this->assertArrayHasKey('enabled', $plugin->addedInstances[0]);
-        $this->assertSame(1, $plugin->addedInstances[0]['enabled']);
+        $this->assertCount(1, $plugin->instances);
+        $this->assertSame('Tab Swap', $plugin->instances[0]['name']);
+        $this->assertSame(1, $plugin->instances[0]['isactive']);
+        $this->assertArrayHasKey('enabled', $plugin->instances[0]);
+        $this->assertSame(1, $plugin->instances[0]['enabled']);
     }
 
     /**
@@ -39,11 +39,13 @@ class EnableTest extends TestCase
      */
     public function it_keeps_an_existing_instance(): void
     {
-        $plugin = $this->createPlugin(1);
+        $existing = ['name' => 'Renamed', 'isactive' => 0, 'enabled' => 0];
+        $plugin = new \TabSwapPlugin();
+        $plugin->instances = [$existing];
 
         $this->assertTrue($plugin->enable());
 
-        $this->assertSame([], $plugin->addedInstances);
+        $this->assertSame([$existing], $plugin->instances);
     }
 
     /**
@@ -55,8 +57,12 @@ class EnableTest extends TestCase
         $config = $this->createMock(\PluginConfig::class);
         $config->expects($this->never())->method('set');
 
-        $plugin = $this->createPlugin(0);
-        $plugin->useConfig($config);
+        $plugin = new class($config) extends \TabSwapPlugin {
+            public function __construct(\PluginConfig $config)
+            {
+                $this->config = $config;
+            }
+        };
 
         $this->assertTrue($plugin->enable());
     }
@@ -70,43 +76,30 @@ class EnableTest extends TestCase
     }
 
     /**
-     * Plugin with the core methods that enable() needs
+     * @test
+     * osTicket only hides the button and still accepts the request (#8)
      */
-    private function createPlugin(int $numInstances): \TabSwapPlugin
+    public function it_refuses_a_second_instance(): void
     {
-        return new class($numInstances) extends \TabSwapPlugin {
-            /** @var array<int, array<string, mixed>> */
-            public $addedInstances = [];
+        $plugin = new \TabSwapPlugin();
+        $plugin->enable();
 
-            /** @var int */
-            private $numInstances;
+        $errors = [];
+        $this->assertFalse($plugin->isMultiInstance());
+        $this->assertFalse($plugin->addInstance(['name' => 'Second', 'isactive' => 1], $errors));
+        $this->assertArrayHasKey('err', $errors);
+        $this->assertCount(1, $plugin->instances);
+    }
 
-            public function __construct(int $numInstances)
-            {
-                parent::__construct();
-                $this->numInstances = $numInstances;
-            }
+    /**
+     * @test
+     */
+    public function it_accepts_a_new_instance_after_the_last_one_was_deleted(): void
+    {
+        $plugin = new \TabSwapPlugin();
 
-            public function useConfig(\PluginConfig $config): void
-            {
-                $this->config = $config;
-            }
-
-            public function getName()
-            {
-                return 'Tab Swap';
-            }
-
-            public function getNumInstances()
-            {
-                return $this->numInstances;
-            }
-
-            public function addInstance($vars, &$errors)
-            {
-                $this->addedInstances[] = $vars;
-                return true;
-            }
-        };
+        $errors = [];
+        $this->assertTrue($plugin->addInstance(['name' => 'Tab Swap', 'isactive' => 1], $errors));
+        $this->assertSame([], $errors);
     }
 }

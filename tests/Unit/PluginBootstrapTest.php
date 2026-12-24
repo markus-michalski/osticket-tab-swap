@@ -85,18 +85,4 @@ class PluginBootstrapTest extends TestCase
             'Plugin should NOT register signal when disabled'
         );
     }
-
-    /**
-     * @test
-     * RED: Verify singleton pattern
-     */
-    public function it_is_singleton(): void
-    {
-        $plugin = new \TabSwapPlugin();
-
-        $this->assertTrue(
-            $plugin->isSingleton(),
-            'Plugin should be a singleton'
-        );
-    }
 }

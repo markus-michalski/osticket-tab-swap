@@ -18,7 +18,7 @@ if (file_exists(__DIR__ . '/config.php')) {
  * Key Design Decisions:
  * - Uses inline JavaScript instead of external file (no .htaccess modification needed)
  * - Follows osTicket signal pattern for event handling
- * - Implements singleton pattern for single-instance plugins
+ * - Allows only one plugin instance
  */
 class TabSwapPlugin extends Plugin {
 
@@ -26,12 +26,32 @@ class TabSwapPlugin extends Plugin {
     var $config_class = 'TabSwapConfig';
 
     /**
-     * Only one instance of this plugin makes sense
+     * Only one instance makes sense, a second one would output the script twice
      *
-     * @return bool Always true - this plugin is a singleton
+     * osTicket then offers no button for another instance.
+     *
+     * @return bool Always false
      */
-    function isSingleton(): bool {
-        return true;
+    function isMultiInstance() {
+        return false;
+    }
+
+    /**
+     * Refuse a second instance
+     *
+     * osTicket only hides the button and still accepts the request.
+     *
+     * @param array $vars   Instance settings
+     * @param array $errors Receives the error messages
+     * @return PluginInstance|bool New instance or false on failure
+     */
+    function addInstance($vars, &$errors) {
+        if (!$this->canAddInstance()) {
+            $errors['err'] = __('This plugin supports only one instance.');
+            return false;
+        }
+
+        return parent::addInstance($vars, $errors);
     }
 
     /**
@@ -48,15 +68,15 @@ class TabSwapPlugin extends Plugin {
     /**
      * Called when plugin is enabled in admin panel
      *
-     * Creates singleton instance automatically.
+     * Creates the only instance automatically.
      *
      * @return bool|array True on success, array of errors on failure
      */
     function enable() {
         $errors = array();
 
-        // Auto-create instance for singleton plugin (osTicket Best Practice)
-        if ($this->isSingleton() && $this->getNumInstances() === 0) {
+        // Create the only instance automatically (osTicket Best Practice)
+        if ($this->getNumInstances() === 0) {
             $vars = array(
                 'name' => $this->getName(),
                 'isactive' => 1,

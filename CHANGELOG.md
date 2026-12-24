@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The plugin script is no longer part of the customer's ticket page in the client portal, where it had no function (#5).
 - Ticket views loaded one after another no longer leave observers and event listeners behind (#6).
+- A second plugin instance can no longer be added. Before, it put the script on the page twice (#8).
 
 ### Security
 - Nothing yet
