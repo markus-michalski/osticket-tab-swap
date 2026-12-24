@@ -217,9 +217,9 @@ class TabSwapPlugin extends Plugin {
      * Get inline JavaScript for tab swapping
      *
      * Self-contained script that:
-     * - Uses MutationObserver for reliable DOM detection
+     * - Runs once per ticket view, osTicket prints it again with every PJAX view
+     * - Leaves no observer or event listener behind
      * - Guards against missing elements
-     * - Supports PJAX navigation
      * - Leaves the active tab and the visible form to osTicket's own tab handler
      *
      * @return string Minified JavaScript code
@@ -230,81 +230,46 @@ class TabSwapPlugin extends Plugin {
 (function(){
     "use strict";
 
-    var TabSwap = {
-        done: false,
+    // Guard: osTicket's tab handler needs jQuery, never swap without it
+    if (typeof jQuery === 'undefined') return;
 
-        init: function() {
-            if (this.done) return;
+    function swapTabs() {
+        var replyTab = document.getElementById('post-reply-tab');
+        var noteTab = document.getElementById('post-note-tab');
+        var replyForm = document.getElementById('reply');
+        var noteForm = document.getElementById('note');
 
-            // Guard: osTicket's tab handler needs jQuery, never swap without it
-            if (typeof jQuery === 'undefined') return;
+        // Guard: Required elements must exist (without reply permission they do not)
+        if (!replyTab || !noteTab || !replyForm || !noteForm) return;
 
-            var replyTab = document.getElementById('post-reply-tab');
-            var noteTab = document.getElementById('post-note-tab');
-            var replyForm = document.getElementById('reply');
-            var noteForm = document.getElementById('note');
+        // Guard: Tabs must be visible
+        if (replyTab.offsetParent === null || noteTab.offsetParent === null) return;
 
-            // Guard: Required elements must exist
-            if (!replyTab || !noteTab || !replyForm || !noteForm) return;
+        // Already swapped: leave the tab the agent has chosen alone
+        var replyLi = replyTab.parentNode;
+        var noteLi = noteTab.parentNode;
+        if (noteLi.compareDocumentPosition(replyLi) & Node.DOCUMENT_POSITION_FOLLOWING) return;
 
-            // Guard: Tabs must be visible (permission check)
-            if (replyTab.offsetParent === null || noteTab.offsetParent === null) return;
+        replyLi.parentNode.insertBefore(noteLi, replyLi);
 
-            this.done = true;
-
-            // Already swapped: leave the tab the agent has chosen alone
-            var replyLi = replyTab.parentNode;
-            var noteLi = noteTab.parentNode;
-            if (noteLi.compareDocumentPosition(replyLi) & Node.DOCUMENT_POSITION_FOLLOWING) return;
-
-            replyLi.parentNode.insertBefore(noteLi, replyLi);
-
-            // Open the note through osTicket's own tab handler, which keeps tab and form
-            // in step. It is bound in the page footer, so wait until the page is ready.
-            // osTicket opens #reply and #note itself. A second click on an open tab would
-            // queue another fade-in that shows the form again after a quick switch.
-            jQuery(function() {
-                if (/^#(reply|note)$/.test(window.location.hash)) return;
-                if (jQuery(noteLi).hasClass('active')) return;
-                jQuery(noteTab).trigger('click');
-            });
-        },
-
-        reset: function() {
-            this.done = false;
-        }
-    };
-
-    // Use MutationObserver for reliable detection
-    if (typeof MutationObserver !== 'undefined') {
-        var observer = new MutationObserver(function(mutations, obs) {
-            if (document.getElementById('post-reply-tab')) {
-                TabSwap.init();
-                if (TabSwap.done) obs.disconnect();
-            }
-        });
-        observer.observe(document.body || document.documentElement, {
-            childList: true,
-            subtree: true
+        // Open the note through osTicket's own tab handler, which keeps tab and form
+        // in step. It is bound in the page footer, so wait until the page is ready.
+        // osTicket opens #reply and #note itself. A second click on an open tab would
+        // queue another fade-in that shows the form again after a quick switch.
+        jQuery(function() {
+            if (/^#(reply|note)$/.test(window.location.hash)) return;
+            if (jQuery(noteLi).hasClass('active')) return;
+            jQuery(noteTab).trigger('click');
         });
     }
 
-    // Fallbacks
-    TabSwap.init();
-    document.addEventListener('DOMContentLoaded', function() { TabSwap.init(); });
-
-    // PJAX support
-    document.addEventListener('pjax:success', function() {
-        TabSwap.reset();
-        TabSwap.init();
-    });
-
-    // Legacy osTicket event
-    if (typeof jQuery !== 'undefined') {
-        jQuery(document).on('redraw.staff', function() {
-            TabSwap.reset();
-            TabSwap.init();
-        });
+    // PJAX inserts the ticket view before it runs this script. Swap at once, because
+    // osTicket may hide the tabs right afterwards (#tasks). On a full page load the
+    // tabs follow after this script.
+    if (document.getElementById('post-note-tab')) {
+        swapTabs();
+    } else {
+        jQuery(swapTabs);
     }
 })();
 JS;

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { page: osticketPage, ticketView } = require('./osticket-page');
+const { page: osticketPage, pluginScript, ticketView } = require('./osticket-page');
 
 const TICKET_URL = 'http://osticket.test/scp/tickets.php?id=1';
 
@@ -116,6 +116,63 @@ test('tab and form match after the reply button and a reload', async ({ page }) 
     await expectOpen(page, 'note');
 });
 
+/** Count observers that are still active and listeners on document. */
+async function trackLeaks(page) {
+    await page.addInitScript(() => {
+        window.activeObservers = new Set();
+        const { observe, disconnect } = MutationObserver.prototype;
+        MutationObserver.prototype.observe = function (...args) {
+            window.activeObservers.add(this);
+            return observe.apply(this, args);
+        };
+        MutationObserver.prototype.disconnect = function () {
+            window.activeObservers.delete(this);
+            return disconnect.apply(this);
+        };
+
+        window.nativeListeners = 0;
+        const { addEventListener } = document;
+        document.addEventListener = function (...args) {
+            window.nativeListeners++;
+            return addEventListener.apply(this, args);
+        };
+    });
+}
+
+function countLeaks(page) {
+    return page.evaluate(() => ({
+        observers: window.activeObservers.size,
+        native: window.nativeListeners,
+        jquery: Object.values(jQuery._data(document, 'events')).reduce((sum, list) => sum + list.length, 0),
+    }));
+}
+
+for (const canReply of [true, false]) {
+    test(`views ${canReply ? 'with' : 'without'} reply permission leave nothing behind`, async ({ page }) => {
+        await trackLeaks(page);
+        await open(page, { html: osticketPage('<p>Dashboard</p>') });
+        await settle(page);
+        const before = await countLeaks(page);
+        for (let i = 0; i < 3; i++) {
+            await pjaxLoad(page, ticketView({ canReply }));
+            await settle(page);
+        }
+        expect(await countLeaks(page)).toEqual(before);
+    });
+
+    test(`a full load ${canReply ? 'with' : 'without'} reply permission leaves nothing behind`, async ({ page }) => {
+        await trackLeaks(page);
+        await open(page, { html: osticketPage(ticketView({ plugin: false, canReply })) });
+        await settle(page);
+        const before = await countLeaks(page);
+        await page.unroute('http://osticket.test/**');
+        await open(page, { html: osticketPage(ticketView({ canReply })) });
+        await page.reload();
+        await settle(page);
+        expect(await countLeaks(page)).toEqual(before);
+    });
+}
+
 test.describe('PJAX navigation', () => {
     for (const thread of [true, false]) {
         test(`opens the note form, thread.js ${thread ? 'loaded' : 'missing'}`, async ({ page }) => {
@@ -130,6 +187,16 @@ test.describe('PJAX navigation', () => {
             await expectOpen(page, 'note');
         });
     }
+
+    test('swaps the tabs when #tasks hides the thread', async ({ page }) => {
+        await open(page, { html: osticketPage('<p>Dashboard</p>') });
+        await pjaxLoad(page, ticketView(), '#tasks');
+        await expectNoteFirst(page);
+        await expect(page.locator('#tasks')).toBeVisible();
+
+        await page.click('#ticket-thread-tab');
+        await expectOpen(page, 'note');
+    });
 
     test('respects #reply', async ({ page }) => {
         await open(page, { html: osticketPage('<p>Dashboard</p>') });
@@ -165,16 +232,10 @@ test.describe('PJAX navigation', () => {
 test('running the script again does not close an open reply form', async ({ page }) => {
     await open(page);
     await settle(page);
-
-    // The event does run the script: it restores the order
-    await page.evaluate(() => {
-        jQuery('#post-reply-tab').parent().prependTo('#response-tabs');
-        jQuery(document).trigger('redraw.staff');
-    });
-    await expectNoteFirst(page);
-
     await page.click('#post-reply-tab');
-    await page.evaluate(() => jQuery(document).trigger('redraw.staff'));
+
+    await page.addScriptTag({ content: pluginScript() });
+    await expectNoteFirst(page);
     await expectOpen(page, 'reply');
 });
 

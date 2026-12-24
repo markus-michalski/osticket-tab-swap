@@ -44,20 +44,6 @@ class SignalCallbackTest extends TestCase
             $output,
             'Plugin should inject inline JavaScript for Ticket objects'
         );
-
-        // Assert: Script contains tab swap logic
-        $this->assertStringContainsString(
-            'TabSwap',
-            $output,
-            'Inline script should contain TabSwap object'
-        );
-
-        // Assert: Script contains MutationObserver
-        $this->assertStringContainsString(
-            'MutationObserver',
-            $output,
-            'Inline script should use MutationObserver for DOM detection'
-        );
     }
 
     /**
@@ -113,26 +99,6 @@ class SignalCallbackTest extends TestCase
             'data-version="1.0.0"',
             $output,
             'Script tag should include version in data-version attribute'
-        );
-    }
-
-    /**
-     * @test
-     * Verifies inline script contains PJAX support
-     */
-    public function it_includes_pjax_support_in_inline_script(): void
-    {
-        $plugin = new \TabSwapPlugin();
-        $ticket = $this->createMock(\Ticket::class);
-
-        ob_start();
-        $plugin->onObjectView($ticket);
-        $output = ob_get_clean();
-
-        $this->assertStringContainsString(
-            'pjax:success',
-            $output,
-            'Inline script should include PJAX support'
         );
     }
 

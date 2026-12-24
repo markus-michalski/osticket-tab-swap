@@ -127,4 +127,4 @@ function page(content, { thread = true } = {}) {
 </html>`;
 }
 
-module.exports = { page, ticketView };
+module.exports = { page, pluginScript, ticketView };
