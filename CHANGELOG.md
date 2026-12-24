@@ -11,10 +11,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Changed
-- **BREAKING:** The plugin now requires PHP 8.2 or newer and osTicket 1.18.2 or newer (#10). osTicket itself supports PHP 8.2 to 8.4 from 1.18.2 on.
+- Nothing yet
 
 ### Deprecated
 - Nothing yet
+
+### Removed
+- Nothing yet
+
+### Fixed
+- Nothing yet
+
+### Security
+- Nothing yet
+
+## [3.0.0] - 2026-12-24
+
+### Changed
+- **BREAKING:** The plugin now requires PHP 8.2 or newer and osTicket 1.18.2 or newer (#10). osTicket itself supports PHP 8.2 to 8.4 from 1.18.2 on.
 
 ### Removed
 - Version tracking without effect: the read-only "Installed Version" option and the `data-version` attribute, which always showed 1.0.0 (#7). Values stored by older versions stay in the database unused.
@@ -23,9 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The plugin script is no longer part of the customer's ticket page in the client portal, where it had no function (#5).
 - Ticket views loaded one after another no longer leave observers and event listeners behind (#6).
 - A second plugin instance can no longer be added. Before, it put the script on the page twice (#8).
-
-### Security
-- Nothing yet
 
 ## [2.0.1] - 2026-12-24
 
@@ -88,5 +99,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove empty Integration test suite from phpunit.xml
 - Ensure composer.lock is PHP 7.4 compatible
 
-[Unreleased]: https://github.com/markus-michalski/osticket-tab-swap/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/markus-michalski/osticket-tab-swap/compare/v3.0.0...HEAD
 [2.0.1]: https://github.com/markus-michalski/osticket-tab-swap/releases/tag/v2.0.1
+[3.0.0]: https://github.com/markus-michalski/osticket-tab-swap/releases/tag/v3.0.0
