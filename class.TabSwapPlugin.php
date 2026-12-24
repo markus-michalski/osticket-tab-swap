@@ -130,7 +130,9 @@ class TabSwapPlugin extends Plugin {
             $vars = array(
                 'name' => $this->getName(),
                 'isactive' => 1,
-                'notes' => 'Auto-created singleton instance'
+                'notes' => 'Auto-created singleton instance',
+                // osTicket does not apply the default from getOptions() here
+                'enabled' => 1
             );
 
             if (!$this->addInstance($vars, $errors)) {
