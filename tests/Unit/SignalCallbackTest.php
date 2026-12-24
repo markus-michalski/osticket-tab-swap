@@ -18,6 +18,11 @@ class SignalCallbackTest extends TestCase
         // Include plugin files
         require_once __DIR__ . '/../../class.TabSwapPlugin.php';
         require_once __DIR__ . '/../../config.php';
+
+        // scp/staff.inc.php defines this on every page of the Staff Control Panel
+        if (!defined('OSTSCPINC')) {
+            define('OSTSCPINC', true);
+        }
     }
 
     /**

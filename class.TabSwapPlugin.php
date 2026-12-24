@@ -166,12 +166,18 @@ class TabSwapPlugin extends Plugin {
     /**
      * Signal handler for object.view
      *
-     * Injects tab swap JavaScript when viewing a Ticket.
-     * Guards against non-Ticket objects.
+     * Injects tab swap JavaScript when an agent views a Ticket.
+     * Guards against non-Ticket objects and the client portal.
      *
      * @param object $object The object being viewed (Ticket, Task, etc.)
      */
     function onObjectView($object): void {
+        // osTicket sends this signal in the client portal too. The constant is defined
+        // after bootstrap(), so it can only be checked here.
+        if (!defined('OSTSCPINC')) {
+            return;
+        }
+
         if (!($object instanceof Ticket)) {
             return;
         }

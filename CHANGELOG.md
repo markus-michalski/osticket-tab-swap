@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Fixed
-- Nothing yet
+- The plugin script is no longer part of the customer's ticket page in the client portal, where it had no function (#5).
 
 ### Security
 - Nothing yet
