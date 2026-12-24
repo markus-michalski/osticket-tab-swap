@@ -28,10 +28,10 @@ class EnableTest extends TestCase
         $this->assertTrue($plugin->enable());
 
         $this->assertCount(1, $plugin->instances);
-        $this->assertSame('Tab Swap', $plugin->instances[0]['name']);
-        $this->assertSame(1, $plugin->instances[0]['isactive']);
-        $this->assertArrayHasKey('enabled', $plugin->instances[0]);
-        $this->assertSame(1, $plugin->instances[0]['enabled']);
+        $this->assertSame('Tab Swap', $plugin->instances[0]->vars['name']);
+        $this->assertSame(1, $plugin->instances[0]->vars['isactive']);
+        $this->assertArrayHasKey('enabled', $plugin->instances[0]->vars);
+        $this->assertSame(1, $plugin->instances[0]->vars['enabled']);
     }
 
     /**
@@ -39,7 +39,7 @@ class EnableTest extends TestCase
      */
     public function it_keeps_an_existing_instance(): void
     {
-        $existing = ['name' => 'Renamed', 'isactive' => 0, 'enabled' => 0];
+        $existing = new \PluginInstance(['name' => 'Renamed', 'isactive' => 0, 'enabled' => 0]);
         $plugin = new \TabSwapPlugin();
         $plugin->instances = [$existing];
 
@@ -65,6 +65,11 @@ class EnableTest extends TestCase
         };
 
         $this->assertTrue($plugin->enable());
+
+        // The tests have no plugins directory, where the old version tracking looked for
+        // plugin.php, so it would not have reached set() here
+        $this->assertFalse(method_exists($plugin, 'checkVersion'));
+        $this->assertFalse(method_exists($plugin, 'performUpdate'));
     }
 
     /**
@@ -97,9 +102,53 @@ class EnableTest extends TestCase
     public function it_accepts_a_new_instance_after_the_last_one_was_deleted(): void
     {
         $plugin = new \TabSwapPlugin();
+        $plugin->enable();
+        $plugin->instances = [];
 
         $errors = [];
-        $this->assertTrue($plugin->addInstance(['name' => 'Tab Swap', 'isactive' => 1], $errors));
+        $instance = $plugin->addInstance(['name' => 'Tab Swap', 'isactive' => 1], $errors);
+
+        $this->assertInstanceOf(\PluginInstance::class, $instance);
+        $this->assertSame([$instance], $plugin->instances);
         $this->assertSame([], $errors);
+    }
+
+    /**
+     * @test
+     */
+    public function it_passes_on_the_errors_of_osticket(): void
+    {
+        $plugin = new \TabSwapPlugin();
+
+        $errors = [];
+        $this->assertFalse($plugin->addInstance(['name' => ''], $errors));
+        $this->assertSame(['name' => 'Name Required'], $errors);
+    }
+
+    /**
+     * @test
+     */
+    public function it_reports_that_the_instance_was_not_created(): void
+    {
+        $plugin = new class extends \TabSwapPlugin {
+            public function getName()
+            {
+                return '';
+            }
+        };
+
+        $this->assertSame(['name' => 'Name Required'], $plugin->enable());
+    }
+
+    /**
+     * @test
+     * osTicket returns the instance, but leaves it switched off
+     */
+    public function it_reports_that_the_settings_were_not_saved(): void
+    {
+        $plugin = new \TabSwapPlugin();
+        $plugin->updateErrors = ['err' => 'Unable to save'];
+
+        $this->assertSame(['err' => 'Unable to save'], $plugin->enable());
     }
 }

@@ -44,11 +44,22 @@ class PluginConfig {
     }
 }
 
+class PluginInstance {
+    public $vars;
+
+    public function __construct($vars) {
+        $this->vars = $vars;
+    }
+}
+
 class Plugin {
     protected $config;
 
-    /** @var array<int, array<string, mixed>> Added instances */
+    /** @var PluginInstance[] */
     public $instances = [];
+
+    /** @var array<string, string> Errors of the update that follows the creation */
+    public $updateErrors = [];
 
     public function __construct() {
         $this->config = new PluginConfig();
@@ -78,10 +89,17 @@ class Plugin {
         return !$this->getNumInstances() || $this->isMultiInstance();
     }
 
-    // Like osTicket: does not ask canAddInstance(), only the button does
+    // Like osTicket: does not ask canAddInstance(), and returns the instance even when
+    // the update with the settings failed
     public function addInstance($vars, &$errors) {
-        $this->instances[] = $vars;
-        return true;
+        if (empty($vars['name'])) {
+            $errors['name'] = 'Name Required';
+            return false;
+        }
+        $instance = new PluginInstance($vars);
+        $this->instances[] = $instance;
+        $errors = array_merge($errors, $this->updateErrors);
+        return $instance;
     }
 }
 

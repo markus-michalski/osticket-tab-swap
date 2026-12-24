@@ -85,10 +85,11 @@ class TabSwapPlugin extends Plugin {
                 'enabled' => 1
             );
 
-            if (!$this->addInstance($vars, $errors)) {
+            // osTicket returns the instance even when it could not save the settings
+            if (!$this->addInstance($vars, $errors) || $errors) {
                 // Log failure in debug mode only (avoid information disclosure)
                 if (defined('DEBUG') && DEBUG && function_exists('error_log')) {
-                    error_log('Tab Swap Plugin: Failed to create instance');
+                    error_log('Tab Swap Plugin: Failed to set up the instance');
                     // Note: $errors not logged - may contain sensitive data
                 }
                 return $errors;
@@ -133,7 +134,6 @@ class TabSwapPlugin extends Plugin {
      * Inject inline JavaScript to perform tab swap
      *
      * Uses inline script instead of external file to avoid .htaccess modifications.
-     * JavaScript is minified and includes all necessary guards.
      */
     function injectScript(): void {
         $script = $this->getInlineScript();
@@ -159,10 +159,9 @@ class TabSwapPlugin extends Plugin {
      * - Guards against missing elements
      * - Leaves the active tab and the visible form to osTicket's own tab handler
      *
-     * @return string Minified JavaScript code
+     * @return string JavaScript code
      */
     protected function getInlineScript(): string {
-        // Minified but readable JavaScript
         return <<<'JS'
 (function(){
     "use strict";

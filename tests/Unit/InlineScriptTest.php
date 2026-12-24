@@ -72,18 +72,6 @@ class InlineScriptTest extends TestCase
 
     /**
      * @test
-     * Verifies inline script handles visibility check
-     */
-    public function it_checks_element_visibility(): void
-    {
-        $script = $this->getInlineScript();
-
-        // Uses offsetParent for visibility check
-        $this->assertStringContainsString('offsetParent', $script);
-    }
-
-    /**
-     * @test
      * osTicket keeps the active tab on the <li>. A state set by hand on the <a> or the
      * form stays behind and breaks the "Post Internal Note" button (#3).
      */

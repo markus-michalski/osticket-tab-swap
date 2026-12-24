@@ -6,8 +6,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Test Plugin Bootstrap Process
- *
- * RED Phase: These tests will initially fail
  */
 class PluginBootstrapTest extends TestCase
 {
@@ -25,7 +23,6 @@ class PluginBootstrapTest extends TestCase
 
     /**
      * @test
-     * RED: This test will fail initially because Signal handler is not registered yet
      */
     public function it_registers_object_view_signal_when_enabled(): void
     {
@@ -59,7 +56,6 @@ class PluginBootstrapTest extends TestCase
 
     /**
      * @test
-     * RED: This test verifies plugin respects enabled config
      */
     public function it_does_not_register_signal_when_disabled(): void
     {
