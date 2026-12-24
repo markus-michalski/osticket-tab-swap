@@ -2,6 +2,7 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,9 +22,7 @@ class PluginBootstrapTest extends TestCase
         require_once __DIR__ . '/../../config.php';
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_registers_object_view_signal_when_enabled(): void
     {
         $plugin = $this->pluginWithInstance(['isactive' => 1, 'enabled' => 1]);
@@ -37,9 +36,9 @@ class PluginBootstrapTest extends TestCase
     }
 
     /**
-     * @test
      * The saved value counts, not the default of the option
      */
+    #[Test]
     public function it_does_not_register_signal_when_disabled(): void
     {
         $plugin = $this->pluginWithInstance(['isactive' => 1]);
@@ -49,9 +48,7 @@ class PluginBootstrapTest extends TestCase
         $this->assertFalse(\Signal::hasHandler('object.view'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_register_signal_for_an_inactive_instance(): void
     {
         $plugin = $this->pluginWithInstance(['isactive' => 0, 'enabled' => 1]);

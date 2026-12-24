@@ -25,6 +25,9 @@ jobs:
           php-version: ${{ matrix.php-version }}
           coverage: none
 
+      - name: Validate composer.json
+        run: composer validate --strict
+
       - name: PHP Syntax Check
         run: |
           echo "Checking PHP syntax for all .php files..."

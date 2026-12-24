@@ -2,6 +2,9 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,12 +15,11 @@ use PHPUnit\Framework\TestCase;
 class ClientPortalTest extends TestCase
 {
     /**
-     * @test
      * Runs in its own process, because other tests define OSTSCPINC
-     *
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function it_outputs_nothing(): void
     {
         require_once __DIR__ . '/../../class.TabSwapPlugin.php';

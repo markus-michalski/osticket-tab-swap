@@ -2,6 +2,7 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,9 +27,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline JavaScript is injected for Ticket objects
      */
+    #[Test]
     public function it_injects_inline_javascript_for_ticket_objects(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -48,9 +49,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies no injection for non-Ticket objects
      */
+    #[Test]
     public function it_does_not_inject_for_non_ticket_objects(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -67,9 +68,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline script has guard clauses
      */
+    #[Test]
     public function it_includes_guard_clauses_in_inline_script(): void
     {
         $plugin = new \TabSwapPlugin();

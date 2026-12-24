@@ -2,6 +2,9 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,12 +13,11 @@ use PHPUnit\Framework\TestCase;
 class TicketRequestTest extends TestCase
 {
     /**
-     * @test
      * Runs in its own process, because osTicket defines OSTSCPINC after bootstrap()
-     *
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function it_outputs_the_script_after_the_installation(): void
     {
         require_once __DIR__ . '/../../class.TabSwapPlugin.php';

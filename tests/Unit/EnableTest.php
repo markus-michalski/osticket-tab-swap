@@ -2,6 +2,7 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,9 +19,9 @@ class EnableTest extends TestCase
     }
 
     /**
-     * @test
      * osTicket does not apply the defaults from getOptions() to a new instance (#4)
      */
+    #[Test]
     public function it_creates_an_active_instance_with_the_swap_enabled(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -33,9 +34,7 @@ class EnableTest extends TestCase
         $this->assertTrue($plugin->instances[0]->getConfig()->get('enabled'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_keeps_an_existing_instance(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -51,18 +50,16 @@ class EnableTest extends TestCase
         $this->assertSame($saved, \PluginConfig::$table);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_offers_only_the_switch_as_option(): void
     {
         $this->assertSame(['enabled'], array_keys((new \TabSwapConfig(null))->getOptions()));
     }
 
     /**
-     * @test
      * osTicket only hides the button and still accepts the request (#8)
      */
+    #[Test]
     public function it_refuses_a_second_instance(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -75,9 +72,7 @@ class EnableTest extends TestCase
         $this->assertCount(1, $plugin->instances);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_accepts_a_new_instance_after_the_last_one_was_deleted(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -92,9 +87,7 @@ class EnableTest extends TestCase
         $this->assertSame([], $errors);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_passes_on_the_errors_of_osticket(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -104,9 +97,7 @@ class EnableTest extends TestCase
         $this->assertSame(['name' => 'Name Required'], $errors);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_reports_that_the_instance_was_not_created(): void
     {
         $plugin = new class extends \TabSwapPlugin {
@@ -120,9 +111,9 @@ class EnableTest extends TestCase
     }
 
     /**
-     * @test
      * osTicket returns the instance even when the update with the settings reports errors
      */
+    #[Test]
     public function it_reports_errors_of_the_settings(): void
     {
         $config = new class(null) extends \TabSwapConfig {
