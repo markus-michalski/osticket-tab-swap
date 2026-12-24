@@ -13,6 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Nothing yet
 
+### Deprecated
+- Nothing yet
+
+### Removed
+- Nothing yet
+
+### Fixed
+- Nothing yet
+
+### Security
+- Nothing yet
+
+## [2.0.1] - 2026-12-24
+
 ### Fixed
 - The "Post Internal Note" button at the top of the ticket now opens the note form after a switch to "Post Reply". Before, the reply form stayed open and an internal note could be sent to the customer as a reply (#3).
 - The highlighted tab and the visible form now always match, also after a reload with a URL hash (#3).
@@ -71,3 +85,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Remove empty Integration test suite from phpunit.xml
 - Ensure composer.lock is PHP 7.4 compatible
+
+[Unreleased]: https://github.com/markus-michalski/osticket-tab-swap/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/markus-michalski/osticket-tab-swap/releases/tag/v2.0.1
