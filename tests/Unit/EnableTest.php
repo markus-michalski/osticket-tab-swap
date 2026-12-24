@@ -28,10 +28,9 @@ class EnableTest extends TestCase
         $this->assertTrue($plugin->enable());
 
         $this->assertCount(1, $plugin->instances);
-        $this->assertSame('Tab Swap', $plugin->instances[0]->vars['name']);
-        $this->assertSame(1, $plugin->instances[0]->vars['isactive']);
-        $this->assertArrayHasKey('enabled', $plugin->instances[0]->vars);
-        $this->assertSame(1, $plugin->instances[0]->vars['enabled']);
+        $this->assertSame('Tab Swap', $plugin->instances[0]->getName());
+        $this->assertTrue($plugin->instances[0]->isEnabled());
+        $this->assertTrue($plugin->instances[0]->getConfig()->get('enabled'));
     }
 
     /**
@@ -39,37 +38,17 @@ class EnableTest extends TestCase
      */
     public function it_keeps_an_existing_instance(): void
     {
-        $existing = new \PluginInstance(['name' => 'Renamed', 'isactive' => 0, 'enabled' => 0]);
         $plugin = new \TabSwapPlugin();
-        $plugin->instances = [$existing];
+        $errors = [];
+        $existing = $plugin->addInstance(['name' => 'Renamed', 'isactive' => 0], $errors);
+        $saved = \PluginConfig::$table;
 
         $this->assertTrue($plugin->enable());
 
         $this->assertSame([$existing], $plugin->instances);
-    }
-
-    /**
-     * @test
-     * No instance is loaded here: a value set now would belong to no instance (#7)
-     */
-    public function it_writes_no_config(): void
-    {
-        $config = $this->createMock(\PluginConfig::class);
-        $config->expects($this->never())->method('set');
-
-        $plugin = new class($config) extends \TabSwapPlugin {
-            public function __construct(\PluginConfig $config)
-            {
-                $this->config = $config;
-            }
-        };
-
-        $this->assertTrue($plugin->enable());
-
-        // The tests have no plugins directory, where the old version tracking looked for
-        // plugin.php, so it would not have reached set() here
-        $this->assertFalse(method_exists($plugin, 'checkVersion'));
-        $this->assertFalse(method_exists($plugin, 'performUpdate'));
+        $this->assertFalse($existing->isEnabled());
+        $this->assertFalse($existing->getConfig()->get('enabled'));
+        $this->assertSame($saved, \PluginConfig::$table);
     }
 
     /**
@@ -77,7 +56,7 @@ class EnableTest extends TestCase
      */
     public function it_offers_only_the_switch_as_option(): void
     {
-        $this->assertSame(['enabled'], array_keys((new \TabSwapConfig())->getOptions()));
+        $this->assertSame(['enabled'], array_keys((new \TabSwapConfig(null))->getOptions()));
     }
 
     /**
@@ -146,8 +125,15 @@ class EnableTest extends TestCase
      */
     public function it_reports_errors_of_the_settings(): void
     {
+        $config = new class(null) extends \TabSwapConfig {
+            public function pre_save(&$config, &$errors)
+            {
+                $errors['err'] = 'Reason';
+                return false;
+            }
+        };
         $plugin = new \TabSwapPlugin();
-        $plugin->updateErrors = ['err' => 'Reason'];
+        $plugin->config_class = get_class($config);
 
         $this->assertSame(['err' => 'Reason'], $plugin->enable());
     }

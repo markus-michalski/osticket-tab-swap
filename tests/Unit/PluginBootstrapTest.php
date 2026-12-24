@@ -26,59 +26,48 @@ class PluginBootstrapTest extends TestCase
      */
     public function it_registers_object_view_signal_when_enabled(): void
     {
-        $plugin = new \TabSwapPlugin();
+        $plugin = $this->pluginWithInstance(['isactive' => 1, 'enabled' => 1]);
+        $saved = \PluginConfig::$table;
 
-        // Simulate enabled config
-        $config = $this->createMock(\PluginConfig::class);
-        $config->method('get')
-            ->willReturnMap([
-                ['enabled', null, true]
-            ]);
+        (new \PluginManager())->bootstrap($plugin);
 
-        // Use reflection to set private config
-        $reflection = new \ReflectionClass($plugin);
-        $configProperty = $reflection->getProperty('config');
-        $configProperty->setAccessible(true);
-        $configProperty->setValue($plugin, $config);
-
+        $this->assertTrue(\Signal::hasHandler('object.view'));
         // Every request runs bootstrap(), so it must not write to the database
-        $config->expects($this->never())->method('set');
+        $this->assertSame($saved, \PluginConfig::$table);
+    }
 
-        // Bootstrap plugin
-        $plugin->bootstrap();
+    /**
+     * @test
+     * The saved value counts, not the default of the option
+     */
+    public function it_does_not_register_signal_when_disabled(): void
+    {
+        $plugin = $this->pluginWithInstance(['isactive' => 1]);
 
-        // Assert: Signal handler should be registered
-        $this->assertTrue(
-            \Signal::hasHandler('object.view'),
-            'Plugin should register object.view signal handler when enabled'
-        );
+        (new \PluginManager())->bootstrap($plugin);
+
+        $this->assertFalse(\Signal::hasHandler('object.view'));
     }
 
     /**
      * @test
      */
-    public function it_does_not_register_signal_when_disabled(): void
+    public function it_does_not_register_signal_for_an_inactive_instance(): void
+    {
+        $plugin = $this->pluginWithInstance(['isactive' => 0, 'enabled' => 1]);
+
+        (new \PluginManager())->bootstrap($plugin);
+
+        $this->assertFalse(\Signal::hasHandler('object.view'));
+    }
+
+    private function pluginWithInstance(array $vars): \TabSwapPlugin
     {
         $plugin = new \TabSwapPlugin();
+        $errors = [];
+        $plugin->addInstance(['name' => 'Tab Swap'] + $vars, $errors);
+        $this->assertSame([], $errors);
 
-        // Simulate disabled config
-        $config = $this->createMock(\PluginConfig::class);
-        $config->method('get')
-            ->willReturnMap([
-                ['enabled', null, false]
-            ]);
-
-        $reflection = new \ReflectionClass($plugin);
-        $configProperty = $reflection->getProperty('config');
-        $configProperty->setAccessible(true);
-        $configProperty->setValue($plugin, $config);
-
-        $plugin->bootstrap();
-
-        // Assert: No signal handler should be registered
-        $this->assertFalse(
-            \Signal::hasHandler('object.view'),
-            'Plugin should NOT register signal when disabled'
-        );
+        return $plugin;
     }
 }
