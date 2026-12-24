@@ -92,7 +92,6 @@ class InlineScriptTest extends TestCase
     {
         $reflection = new \ReflectionClass($this->plugin);
         $method = $reflection->getMethod('getInlineScript');
-        $method->setAccessible(true);
 
         return $method->invoke($this->plugin);
     }

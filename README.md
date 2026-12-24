@@ -24,8 +24,8 @@ Perfect for teams that primarily use internal notes for collaboration and want t
 
 ## Requirements
 
-- osTicket **1.18.x**
-- PHP **7.4+** (recommended: PHP 8.1+)
+- osTicket 1.18.2–1.18.5
+- PHP 8.2, 8.3 or 8.4
 - jQuery (included in osTicket)
 
 ## Quick Start
