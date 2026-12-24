@@ -22,7 +22,7 @@ if (file_exists(__DIR__ . '/config.php')) {
  */
 class TabSwapPlugin extends Plugin {
 
-    /** @var string Configuration class name */
+    /** @var class-string<PluginConfig> Configuration class name */
     var $config_class = 'TabSwapConfig';
 
     /**
@@ -41,8 +41,8 @@ class TabSwapPlugin extends Plugin {
      *
      * osTicket only hides the button and still accepts the request.
      *
-     * @param array $vars   Instance settings
-     * @param array $errors Receives the error messages
+     * @param array<string, mixed>  $vars   Instance settings
+     * @param array<string, string> $errors Receives the error messages
      * @return PluginInstance|bool New instance or false on failure
      */
     function addInstance($vars, &$errors) {
@@ -70,7 +70,7 @@ class TabSwapPlugin extends Plugin {
      *
      * Creates the only instance automatically.
      *
-     * @return bool|array True, or the errors osTicket reported
+     * @return bool|array<string, string> True, or the errors osTicket reported
      */
     function enable() {
         $errors = array();
@@ -138,7 +138,7 @@ class TabSwapPlugin extends Plugin {
         $script = $this->getInlineScript();
 
         // CSP Nonce support (future-proof for stricter osTicket CSP policies)
-        $nonce = defined('CSP_NONCE')
+        $nonce = defined('CSP_NONCE') && is_string(CSP_NONCE)
             ? sprintf(' nonce="%s"', htmlspecialchars(CSP_NONCE, ENT_QUOTES, 'UTF-8'))
             : '';
 
