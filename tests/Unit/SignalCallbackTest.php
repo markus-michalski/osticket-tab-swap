@@ -44,6 +44,7 @@ class SignalCallbackTest extends TestCase
             $output,
             'Plugin should inject inline JavaScript for Ticket objects'
         );
+        $this->assertStringNotContainsString('data-version', $output);
     }
 
     /**
@@ -62,43 +63,6 @@ class SignalCallbackTest extends TestCase
         $this->assertEmpty(
             $output,
             'Plugin should NOT inject JavaScript for non-Ticket objects'
-        );
-    }
-
-    /**
-     * @test
-     * Verifies version is included in script data attribute
-     */
-    public function it_includes_version_in_script_data_attribute(): void
-    {
-        $plugin = new \TabSwapPlugin();
-
-        // Mock config with version
-        $config = $this->createMock(\PluginConfig::class);
-        $config->method('get')
-            ->willReturnCallback(function($key) {
-                if ($key === 'installed_version') {
-                    return '1.0.0';
-                }
-                return null;
-            });
-
-        $reflection = new \ReflectionClass($plugin);
-        $configProperty = $reflection->getProperty('config');
-        $configProperty->setAccessible(true);
-        $configProperty->setValue($plugin, $config);
-
-        $ticket = $this->createMock(\Ticket::class);
-
-        ob_start();
-        $plugin->onObjectView($ticket);
-        $output = ob_get_clean();
-
-        // Assert: Version should be in data attribute
-        $this->assertStringContainsString(
-            'data-version="1.0.0"',
-            $output,
-            'Script tag should include version in data-version attribute'
         );
     }
 
@@ -126,50 +90,6 @@ class SignalCallbackTest extends TestCase
             'post-note-tab',
             $output,
             'Inline script should reference note tab'
-        );
-    }
-
-    /**
-     * @test
-     * Verifies malformed version is rejected and fallback used
-     */
-    public function it_sanitizes_malformed_version(): void
-    {
-        $plugin = new \TabSwapPlugin();
-
-        // Mock config with XSS attempt in version
-        $config = $this->createMock(\PluginConfig::class);
-        $config->method('get')
-            ->willReturnCallback(function($key) {
-                if ($key === 'installed_version') {
-                    return '"><script>alert(1)</script>';
-                }
-                return null;
-            });
-
-        $reflection = new \ReflectionClass($plugin);
-        $configProperty = $reflection->getProperty('config');
-        $configProperty->setAccessible(true);
-        $configProperty->setValue($plugin, $config);
-
-        $ticket = $this->createMock(\Ticket::class);
-
-        ob_start();
-        $plugin->onObjectView($ticket);
-        $output = ob_get_clean();
-
-        // Assert: Malformed version should be replaced with fallback
-        $this->assertStringContainsString(
-            'data-version="1.0.0"',
-            $output,
-            'Malformed version should be sanitized to fallback 1.0.0'
-        );
-
-        // Assert: No XSS payload in output
-        $this->assertStringNotContainsString(
-            'alert(1)',
-            $output,
-            'XSS payload should not appear in output'
         );
     }
 }

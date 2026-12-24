@@ -47,6 +47,29 @@ class EnableTest extends TestCase
     }
 
     /**
+     * @test
+     * No instance is loaded here: a value set now would belong to no instance (#7)
+     */
+    public function it_writes_no_config(): void
+    {
+        $config = $this->createMock(\PluginConfig::class);
+        $config->expects($this->never())->method('set');
+
+        $plugin = $this->createPlugin(0);
+        $plugin->useConfig($config);
+
+        $this->assertTrue($plugin->enable());
+    }
+
+    /**
+     * @test
+     */
+    public function it_offers_only_the_switch_as_option(): void
+    {
+        $this->assertSame(['enabled'], array_keys((new \TabSwapConfig())->getOptions()));
+    }
+
+    /**
      * Plugin with the core methods that enable() needs
      */
     private function createPlugin(int $numInstances): \TabSwapPlugin
@@ -62,6 +85,11 @@ class EnableTest extends TestCase
             {
                 parent::__construct();
                 $this->numInstances = $numInstances;
+            }
+
+            public function useConfig(\PluginConfig $config): void
+            {
+                $this->config = $config;
             }
 
             public function getName()

@@ -35,8 +35,7 @@ class PluginBootstrapTest extends TestCase
         $config = $this->createMock(\PluginConfig::class);
         $config->method('get')
             ->willReturnMap([
-                ['enabled', null, true],
-                ['installed_version', null, '1.0.0']
+                ['enabled', null, true]
             ]);
 
         // Use reflection to set private config
@@ -44,6 +43,9 @@ class PluginBootstrapTest extends TestCase
         $configProperty = $reflection->getProperty('config');
         $configProperty->setAccessible(true);
         $configProperty->setValue($plugin, $config);
+
+        // Every request runs bootstrap(), so it must not write to the database
+        $config->expects($this->never())->method('set');
 
         // Bootstrap plugin
         $plugin->bootstrap();
@@ -67,8 +69,7 @@ class PluginBootstrapTest extends TestCase
         $config = $this->createMock(\PluginConfig::class);
         $config->method('get')
             ->willReturnMap([
-                ['enabled', null, false],
-                ['installed_version', null, '1.0.0']
+                ['enabled', null, false]
             ]);
 
         $reflection = new \ReflectionClass($plugin);

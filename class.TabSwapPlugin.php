@@ -38,87 +38,17 @@ class TabSwapPlugin extends Plugin {
      * Bootstrap plugin - called when osTicket initializes
      *
      * Registers signal handlers if plugin is enabled.
-     * Version tracking ensures seamless updates.
      */
     function bootstrap(): void {
-        $this->checkVersion();
-
         if ($this->getConfig()->get('enabled')) {
             Signal::connect('object.view', array($this, 'onObjectView'));
         }
     }
 
     /**
-     * Check plugin version and perform updates if needed
-     *
-     * Compares installed version with current plugin.php version
-     * and triggers update routine if version mismatch detected.
-     */
-    function checkVersion(): void {
-        $pluginInfo = $this->getPluginInfo();
-
-        if (!$pluginInfo) {
-            return;
-        }
-
-        $currentVersion = $pluginInfo['version'] ?? null;
-        $installedVersion = $this->getConfig()->get('installed_version');
-
-        if (!$installedVersion || version_compare($installedVersion, $currentVersion, '<')) {
-            $this->performUpdate($installedVersion, $currentVersion);
-        }
-    }
-
-    /**
-     * Get plugin metadata from plugin.php
-     *
-     * @return array|null Plugin info array or null if file not found
-     */
-    protected function getPluginInfo(): ?array {
-        $pluginFile = $this->getPluginFilePath();
-
-        if (!file_exists($pluginFile)) {
-            return null;
-        }
-
-        return include $pluginFile;
-    }
-
-    /**
-     * Get path to plugin.php file
-     *
-     * Extracted for testability (can be overridden in tests).
-     *
-     * @return string Absolute path to plugin.php
-     */
-    protected function getPluginFilePath(): string {
-        return INCLUDE_DIR . 'plugins/' . basename(dirname(__FILE__)) . '/plugin.php';
-    }
-
-    /**
-     * Perform plugin update
-     *
-     * @param string|null $fromVersion Previous version
-     * @param string|null $toVersion   New version
-     */
-    function performUpdate(?string $fromVersion, ?string $toVersion): void {
-        // Save new version to config
-        $this->getConfig()->set('installed_version', $toVersion);
-
-        // Log update only in debug mode (prevents information disclosure)
-        if (defined('DEBUG') && DEBUG && function_exists('error_log')) {
-            error_log(sprintf(
-                'Tab Swap Plugin: Updated from %s to %s',
-                $fromVersion ?? 'new install',
-                $toVersion
-            ));
-        }
-    }
-
-    /**
      * Called when plugin is enabled in admin panel
      *
-     * Creates singleton instance automatically and saves current version.
+     * Creates singleton instance automatically.
      *
      * @return bool|array True on success, array of errors on failure
      */
@@ -145,13 +75,7 @@ class TabSwapPlugin extends Plugin {
             }
         }
 
-        // Save current version to config
-        $pluginInfo = $this->getPluginInfo();
-        if ($pluginInfo && isset($pluginInfo['version'])) {
-            $this->getConfig()->set('installed_version', $pluginInfo['version']);
-        }
-
-        return empty($errors) ? true : $errors;
+        return true;
     }
 
     /**
@@ -192,12 +116,6 @@ class TabSwapPlugin extends Plugin {
      * JavaScript is minified and includes all necessary guards.
      */
     function injectScript(): void {
-        // Get and validate version (prevents XSS via malformed config data)
-        $version = $this->getConfig()->get('installed_version') ?? '1.0.0';
-        if (!preg_match('/^\d+\.\d+(\.\d+)?$/', $version)) {
-            $version = '1.0.0';
-        }
-
         $script = $this->getInlineScript();
 
         // CSP Nonce support (future-proof for stricter osTicket CSP policies)
@@ -206,8 +124,7 @@ class TabSwapPlugin extends Plugin {
             : '';
 
         echo sprintf(
-            '<script data-plugin="tab-swap" data-version="%s"%s>%s</script>',
-            htmlspecialchars($version, ENT_QUOTES, 'UTF-8'),
+            '<script data-plugin="tab-swap"%s>%s</script>',
             $nonce,
             $script
         );

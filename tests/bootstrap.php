@@ -87,10 +87,6 @@ class BooleanField {
     public function __construct($config) {}
 }
 
-class TextboxField {
-    public function __construct($config) {}
-}
-
 class VisibilityConstraint {
     const HIDDEN = 1;
     public function __construct($query, $type) {}

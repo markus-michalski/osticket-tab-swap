@@ -19,7 +19,6 @@ Perfect for teams that primarily use internal notes for collaboration and want t
 
 - ✅ **No core file modifications** - Uses osTicket's Signal API
 - ✅ **Easy to uninstall** - Simply disable the plugin
-- ✅ **Auto-update support** - Version tracking built-in
 - ✅ **PJAX-compatible** - Works with osTicket's dynamic navigation
 - ✅ **Permission-aware** - Handles users with/without reply permissions
 

@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Removed
-- Nothing yet
+- Version tracking without effect: the read-only "Installed Version" option and the `data-version` attribute, which always showed 1.0.0 (#7). Values stored by older versions stay in the database unused.
 
 ### Fixed
 - The plugin script is no longer part of the customer's ticket page in the client portal, where it had no function (#5).
