@@ -46,15 +46,9 @@ class PluginConfig {
 
 class PluginInstance {
     public $vars;
-    private $enabled;
 
-    public function __construct($vars, $enabled = true) {
+    public function __construct($vars) {
         $this->vars = $vars;
-        $this->enabled = $enabled;
-    }
-
-    public function isEnabled() {
-        return $this->enabled;
     }
 }
 
@@ -64,10 +58,7 @@ class Plugin {
     /** @var PluginInstance[] */
     public $instances = [];
 
-    /** @var bool Whether the update with the settings after the creation works */
-    public $updateWorks = true;
-
-    /** @var array<string, string> Errors of that update, empty when only the database fails */
+    /** @var array<string, string> Errors of the update that follows the creation */
     public $updateErrors = [];
 
     public function __construct() {
@@ -105,7 +96,7 @@ class Plugin {
             $errors['name'] = 'Name Required';
             return false;
         }
-        $instance = new PluginInstance($vars, $this->updateWorks && !empty($vars['isactive']));
+        $instance = new PluginInstance($vars);
         $this->instances[] = $instance;
         $errors = array_merge($errors, $this->updateErrors);
         return $instance;

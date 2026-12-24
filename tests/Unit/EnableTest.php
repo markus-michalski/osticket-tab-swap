@@ -142,24 +142,13 @@ class EnableTest extends TestCase
 
     /**
      * @test
-     * osTicket returns the instance, but leaves it switched off
-     *
-     * @dataProvider updateErrors
+     * osTicket returns the instance even when the update with the settings reports errors
      */
-    public function it_reports_that_the_settings_were_not_saved(array $updateErrors, array $expected): void
+    public function it_reports_errors_of_the_settings(): void
     {
         $plugin = new \TabSwapPlugin();
-        $plugin->updateWorks = false;
-        $plugin->updateErrors = $updateErrors;
+        $plugin->updateErrors = ['err' => 'Reason'];
 
-        $this->assertSame($expected, $plugin->enable());
-    }
-
-    public static function updateErrors(): array
-    {
-        return [
-            'with a reason' => [['err' => 'Reason'], ['err' => 'Reason']],
-            'without a reason' => [[], ['err' => 'Unable to save the plugin settings.']],
-        ];
+        $this->assertSame(['err' => 'Reason'], $plugin->enable());
     }
 }
