@@ -1,8 +1,9 @@
 /**
  * Builds a page that behaves like the ticket view of osTicket 1.18.5.
  *
- * Markup and handlers are shortened excerpts from osTicket (GPL-2.0,
- * https://github.com/osTicket/osTicket), in the load order of the original:
+ * Markup and handlers are shortened and modified excerpts from osTicket 1.18.5,
+ * Copyright (c) osTicket.com, released under the GNU General Public License v2
+ * (https://github.com/osTicket/osTicket), in the load order of the original:
  * jQuery in the head, the plugin script before the tabs, scp.js in the footer.
  */
 const fs = require('fs');

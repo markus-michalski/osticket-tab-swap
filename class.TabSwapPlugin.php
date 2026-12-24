@@ -230,6 +230,9 @@ class TabSwapPlugin extends Plugin {
         init: function() {
             if (this.done) return;
 
+            // Guard: osTicket's tab handler needs jQuery, never swap without it
+            if (typeof jQuery === 'undefined') return;
+
             var replyTab = document.getElementById('post-reply-tab');
             var noteTab = document.getElementById('post-note-tab');
             var replyForm = document.getElementById('reply');

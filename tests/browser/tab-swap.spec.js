@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const { page: osticketPage, ticketView } = require('./osticket-page');
 
-const URL = 'http://osticket.test/scp/tickets.php?id=1';
+const TICKET_URL = 'http://osticket.test/scp/tickets.php?id=1';
 
 async function open(page, { hash = '', html = osticketPage(ticketView()) } = {}) {
     await page.route('http://osticket.test/**', route =>
         route.fulfill({ contentType: 'text/html', body: html }));
-    await page.goto(URL + hash);
+    await page.goto(TICKET_URL + hash);
 }
 
 /** Like jquery.pjax.js: change the URL, insert the content, then send pjax:end. */
@@ -15,7 +15,7 @@ async function pjaxLoad(page, content, hash = '') {
         history.pushState(null, '', url);
         jQuery('#pjax-container').html(content);
         jQuery(document).trigger('pjax:end');
-    }, { url: URL + hash, content });
+    }, { url: TICKET_URL + hash, content });
 }
 
 /** Let all pending jQuery ready callbacks run. */
@@ -48,7 +48,7 @@ for (const hash of ['', '#note', '#ticket_thread', '#entry-12']) {
         await open(page, { hash });
         await expectNoteFirst(page);
         await expectOpen(page, 'note');
-        expect(new globalThis.URL(page.url()).hash).toBe(hash);
+        expect(new URL(page.url()).hash).toBe(hash);
     });
 }
 
@@ -138,6 +138,21 @@ test.describe('PJAX navigation', () => {
         await expectOpen(page, 'reply');
     });
 
+    test('keeps the open reply form when the browser goes back to the ticket', async ({ page }) => {
+        await open(page, { hash: '#ticket_thread' });
+        await settle(page);
+        await page.click('a[href="#post-reply"]');
+        await expectOpen(page, 'reply');
+
+        // PJAX restores the content as it was left and runs its inline scripts again
+        const cached = await page.evaluate(() => document.getElementById('pjax-container').innerHTML);
+        await pjaxLoad(page, '<p>Dashboard</p>');
+        await pjaxLoad(page, cached, '#ticket_thread');
+
+        await expectNoteFirst(page);
+        await expectOpen(page, 'reply');
+    });
+
     test('works after a ticket without reply permission', async ({ page }) => {
         await open(page, { html: osticketPage(ticketView({ canReply: false })) });
         await settle(page);
@@ -150,9 +165,23 @@ test.describe('PJAX navigation', () => {
 test('running the script again does not close an open reply form', async ({ page }) => {
     await open(page);
     await settle(page);
+
+    // The event does run the script: it restores the order
+    await page.evaluate(() => {
+        jQuery('#post-reply-tab').parent().prependTo('#response-tabs');
+        jQuery(document).trigger('redraw.staff');
+    });
+    await expectNoteFirst(page);
+
     await page.click('#post-reply-tab');
     await page.evaluate(() => jQuery(document).trigger('redraw.staff'));
     await expectOpen(page, 'reply');
+});
+
+test('the tabs stay unchanged without jQuery', async ({ page }) => {
+    await open(page, { html: `<body>${ticketView()}</body>` });
+    await expect(page.locator('#response-tabs > li > a')).toHaveText(['Post Reply', 'Post Internal Note']);
+    await expect(page.locator('#response-tabs > li.active > a')).toHaveAttribute('href', '#reply');
 });
 
 test('a ticket without reply permission stays unchanged', async ({ page }) => {
