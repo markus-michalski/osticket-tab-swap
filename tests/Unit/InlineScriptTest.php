@@ -2,6 +2,7 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,9 +25,9 @@ class InlineScriptTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline script contains IIFE wrapper
      */
+    #[Test]
     public function it_wraps_script_in_iife(): void
     {
         $script = $this->getInlineScript();
@@ -36,9 +37,9 @@ class InlineScriptTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline script uses strict mode
      */
+    #[Test]
     public function it_uses_strict_mode(): void
     {
         $script = $this->getInlineScript();
@@ -47,9 +48,9 @@ class InlineScriptTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline script contains all required DOM element IDs
      */
+    #[Test]
     public function it_references_required_dom_elements(): void
     {
         $script = $this->getInlineScript();
@@ -71,10 +72,10 @@ class InlineScriptTest extends TestCase
     }
 
     /**
-     * @test
      * osTicket keeps the active tab on the <li>. A state set by hand on the <a> or the
      * form stays behind and breaks the "Post Internal Note" button (#3).
      */
+    #[Test]
     public function it_leaves_tab_state_to_osticket(): void
     {
         $script = $this->getInlineScript();
@@ -92,7 +93,6 @@ class InlineScriptTest extends TestCase
     {
         $reflection = new \ReflectionClass($this->plugin);
         $method = $reflection->getMethod('getInlineScript');
-        $method->setAccessible(true);
 
         return $method->invoke($this->plugin);
     }

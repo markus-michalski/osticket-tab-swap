@@ -1,0 +1,12 @@
+parameters:
+    level: max
+    phpVersion:
+        min: 80200
+        max: 80500
+    paths:
+        - class.TabSwapPlugin.php
+        - config.php
+        - plugin.php
+    # The test stubs also describe the osTicket classes for PHPStan
+    scanFiles:
+        - tests/bootstrap.php

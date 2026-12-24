@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Changed
-- Nothing yet
+- **BREAKING:** The plugin now requires PHP 8.2 or newer and osTicket 1.18.2 or newer (#10). osTicket itself supports PHP 8.2 to 8.4 from 1.18.2 on.
 
 ### Deprecated
 - Nothing yet

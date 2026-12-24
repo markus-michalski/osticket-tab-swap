@@ -10,25 +10,24 @@
         }
     ],
     "require": {
-        "php": ">=7.4"
+        "php": ">=8.2"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.6",
-        "mockery/mockery": "^1.6",
-        "doctrine/instantiator": "^1.5.0"
-    },
-    "autoload": {
-        "psr-4": {
-            "TabSwap\\": "src/"
-        }
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^11.5.50"
     },
     "autoload-dev": {
         "psr-4": {
             "TabSwap\\Tests\\": "tests/"
         }
     },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
     "scripts": {
         "test": "phpunit",
-        "test:watch": "phpunit --watch"
+        "analyse": "phpstan analyse"
     }
 }

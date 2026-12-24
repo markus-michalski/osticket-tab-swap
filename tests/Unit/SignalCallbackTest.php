@@ -2,6 +2,10 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,9 +30,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline JavaScript is injected for Ticket objects
      */
+    #[Test]
     public function it_injects_inline_javascript_for_ticket_objects(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -48,9 +52,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies no injection for non-Ticket objects
      */
+    #[Test]
     public function it_does_not_inject_for_non_ticket_objects(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -67,9 +71,9 @@ class SignalCallbackTest extends TestCase
     }
 
     /**
-     * @test
      * Verifies inline script has guard clauses
      */
+    #[Test]
     public function it_includes_guard_clauses_in_inline_script(): void
     {
         $plugin = new \TabSwapPlugin();
@@ -91,5 +95,23 @@ class SignalCallbackTest extends TestCase
             $output,
             'Inline script should reference note tab'
         );
+    }
+
+    /**
+     * Runs in its own process, because a constant cannot be removed again
+     */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[TestWith(['a"b', '<script data-plugin="tab-swap" nonce="a&quot;b">'])]
+    #[TestWith([false, '<script data-plugin="tab-swap">'])]
+    public function it_prints_the_csp_nonce(mixed $nonce, string $expected): void
+    {
+        define('CSP_NONCE', $nonce);
+
+        ob_start();
+        (new \TabSwapPlugin())->onObjectView(new \Ticket());
+
+        $this->assertStringStartsWith($expected, ob_get_clean());
     }
 }

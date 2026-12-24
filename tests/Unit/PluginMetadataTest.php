@@ -2,6 +2,7 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,9 +11,9 @@ use PHPUnit\Framework\TestCase;
 class PluginMetadataTest extends TestCase
 {
     /**
-     * @test
      * Update checkers derive the GitHub repository from this URL
      */
+    #[Test]
     public function it_points_to_the_plugin_repository(): void
     {
         $info = include __DIR__ . '/../../plugin.php';

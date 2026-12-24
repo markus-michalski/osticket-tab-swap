@@ -6,9 +6,8 @@
  * Swaps the order of Reply and Internal Note tabs in ticket view,
  * making Internal Note the default active tab.
  *
- * @version 1.0.0
  * @author Markus Michalski
- * @license GPL v2
+ * @license GPL-2.0-or-later
  */
 
 return array(
