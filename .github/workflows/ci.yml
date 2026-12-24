@@ -90,6 +90,29 @@ jobs:
       - name: Run PHPUnit Tests
         run: composer test
 
+  browser-tests:
+    name: Browser Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm Dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Browser Tests
+        run: npm test
+
   markdown-lint:
     name: Markdown Linting
     runs-on: ubuntu-latest

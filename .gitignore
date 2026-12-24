@@ -27,3 +27,7 @@ Thumbs.db
 
 # Claude Code project instructions
 CLAUDE.md
+
+# Playwright
+/test-results/
+/playwright-report/

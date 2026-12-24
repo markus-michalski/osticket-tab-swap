@@ -212,7 +212,7 @@ class TabSwapPlugin extends Plugin {
      * - Uses MutationObserver for reliable DOM detection
      * - Guards against missing elements
      * - Supports PJAX navigation
-     * - Has no external dependencies
+     * - Leaves the active tab and the visible form to osTicket's own tab handler
      *
      * @return string Minified JavaScript code
      */
@@ -239,25 +239,24 @@ class TabSwapPlugin extends Plugin {
             // Guard: Tabs must be visible (permission check)
             if (replyTab.offsetParent === null || noteTab.offsetParent === null) return;
 
-            // 1. Swap tab order
-            var tabs = document.getElementById('response-tabs');
+            this.done = true;
+
+            // Already swapped: leave the tab the agent has chosen alone
             var replyLi = replyTab.parentNode;
             var noteLi = noteTab.parentNode;
-            if (tabs && replyLi && noteLi) {
-                tabs.insertBefore(noteLi, replyLi);
-            }
+            if (noteLi.compareDocumentPosition(replyLi) & Node.DOCUMENT_POSITION_FOLLOWING) return;
 
-            // 2. Switch active state
-            replyTab.className = replyTab.className.replace(/\bactive\b/g, '').trim();
-            replyTab.setAttribute('aria-selected', 'false');
-            noteTab.className = noteTab.className + ' active';
-            noteTab.setAttribute('aria-selected', 'true');
+            replyLi.parentNode.insertBefore(noteLi, replyLi);
 
-            // 3. Switch form visibility
-            replyForm.style.display = 'none';
-            noteForm.style.display = 'block';
-
-            this.done = true;
+            // Open the note through osTicket's own tab handler, which keeps tab and form
+            // in step. It is bound in the page footer, so wait until the page is ready.
+            // osTicket opens #reply and #note itself. A second click on an open tab would
+            // queue another fade-in that shows the form again after a quick switch.
+            jQuery(function() {
+                if (/^#(reply|note)$/.test(window.location.hash)) return;
+                if (jQuery(noteLi).hasClass('active')) return;
+                jQuery(noteTab).trigger('click');
+            });
         },
 
         reset: function() {

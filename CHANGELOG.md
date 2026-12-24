@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nothing yet
 
 ### Fixed
+- The "Post Internal Note" button at the top of the ticket now opens the note form after a switch to "Post Reply". Before, the reply form stayed open and an internal note could be sent to the customer as a reply (#3).
+- The highlighted tab and the visible form now always match, also after a reload with a URL hash (#3).
 - Plugin URL in `plugin.php` now points to the correct GitHub repository, so update checkers find new releases (#2). Installations of 2.0.0 or older need one manual update, because their installed copy still has the old URL.
 
 ## [2.0.0] - 2025-12-16
