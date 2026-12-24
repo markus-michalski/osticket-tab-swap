@@ -21,9 +21,12 @@ function pluginScript() {
 }
 
 // include/staff/ticket-view.inc.php and templates/thread-entries.tmpl.php
-function ticketView({ plugin = true, canReply = true } = {}) {
+// blockReply: osTicket shows neither tab nor form. plugin: how often the script is printed,
+// once per plugin instance.
+function ticketView({ plugin = 1, canReply = true, blockReply = false } = {}) {
+    canReply = canReply && !blockReply;
     return `
-${plugin ? `<script data-plugin="tab-swap">${pluginScript()}</script>` : ''}
+${`<script data-plugin="tab-swap">${pluginScript()}</script>`.repeat(plugin)}
 ${canReply ? '<a href="#post-reply" class="post-response">Reply button</a>' : ''}
 <a href="#post-note" id="post-note" class="post-response">Note button</a>
 <ul class="tabs" id="ticket_tabs">
@@ -41,10 +44,10 @@ ${canReply ? '<a href="#post-reply" class="post-response">Reply button</a>' : ''
         <div class="actions" id="response_options">
             <ul class="tabs" id="response-tabs">
                 ${canReply ? '<li class="active "><a href="#reply" id="post-reply-tab">Post Reply</a></li>' : ''}
-                <li><a href="#note" id="post-note-tab">Post Internal Note</a></li>
+                ${blockReply ? '' : '<li><a href="#note" id="post-note-tab">Post Internal Note</a></li>'}
             </ul>
             ${canReply ? '<form id="reply" class="tab_content"><textarea name="response"></textarea></form>' : ''}
-            <form id="note" class="hidden tab_content"><textarea name="note"></textarea></form>
+            ${blockReply ? '' : '<form id="note" class="hidden tab_content"><textarea name="note"></textarea></form>'}
         </div>
     </div>
     <div id="tasks" class="tab_content" style="display:none">Task list</div>
@@ -127,4 +130,4 @@ function page(content, { thread = true } = {}) {
 </html>`;
 }
 
-module.exports = { page, ticketView };
+module.exports = { page, pluginScript, ticketView };

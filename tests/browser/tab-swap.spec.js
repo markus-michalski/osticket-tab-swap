@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { page: osticketPage, ticketView } = require('./osticket-page');
+const { page: osticketPage, pluginScript, ticketView } = require('./osticket-page');
 
 const TICKET_URL = 'http://osticket.test/scp/tickets.php?id=1';
 
@@ -39,7 +39,7 @@ async function expectNoteFirst(page) {
 }
 
 test('the page without the plugin opens the reply form', async ({ page }) => {
-    await open(page, { html: osticketPage(ticketView({ plugin: false })) });
+    await open(page, { html: osticketPage(ticketView({ plugin: 0 })) });
     await expectOpen(page, 'reply');
 });
 
@@ -116,6 +116,91 @@ test('tab and form match after the reply button and a reload', async ({ page }) 
     await expectOpen(page, 'note');
 });
 
+/** Count everything that outlives a ticket view: observers, intervals, page-wide listeners. */
+async function trackLeaks(page) {
+    await page.addInitScript(() => {
+        window.activeObservers = new Set();
+        const { observe, disconnect } = MutationObserver.prototype;
+        MutationObserver.prototype.observe = function (...args) {
+            window.activeObservers.add(this);
+            return observe.apply(this, args);
+        };
+        MutationObserver.prototype.disconnect = function () {
+            window.activeObservers.delete(this);
+            return disconnect.apply(this);
+        };
+
+        window.activeIntervals = new Set();
+        const { setInterval, clearInterval } = window;
+        window.setInterval = (...args) => {
+            const id = setInterval(...args);
+            window.activeIntervals.add(id);
+            return id;
+        };
+        window.clearInterval = id => {
+            window.activeIntervals.delete(id);
+            clearInterval(id);
+        };
+
+        window.pageTargets = () => [window, document, document.documentElement, document.body];
+        window.nativeListeners = 0;
+        const { addEventListener } = EventTarget.prototype;
+        EventTarget.prototype.addEventListener = function (...args) {
+            // A call without a target, such as addEventListener('load', …), means window
+            if (window.pageTargets().includes(this || window)) window.nativeListeners++;
+            return addEventListener.apply(this || window, args);
+        };
+    });
+}
+
+function countLeaks(page) {
+    return page.evaluate(() => ({
+        observers: window.activeObservers.size,
+        intervals: window.activeIntervals.size,
+        native: window.nativeListeners,
+        jquery: window.pageTargets()
+            .flatMap(target => Object.values(jQuery._data(target, 'events') || {}))
+            .reduce((sum, list) => sum + list.length, 0),
+    }));
+}
+
+const VIEWS = {
+    'with reply permission': {},
+    'without reply permission': { canReply: false },
+    'with blocked replies': { blockReply: true },
+};
+
+for (const [name, options] of Object.entries(VIEWS)) {
+    test(`PJAX views ${name} leave nothing behind`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', error => errors.push(error));
+        await trackLeaks(page);
+        await open(page, { html: osticketPage('<p>Dashboard</p>') });
+        await settle(page);
+        const before = await countLeaks(page);
+        for (let i = 0; i < 3; i++) {
+            await pjaxLoad(page, ticketView(options));
+            await settle(page);
+        }
+        expect(await countLeaks(page)).toEqual(before);
+        expect(errors).toEqual([]);
+    });
+
+    test(`a full load ${name} leaves nothing behind`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', error => errors.push(error));
+        await trackLeaks(page);
+        await open(page, { html: osticketPage(ticketView({ ...options, plugin: 0 })) });
+        await settle(page);
+        const before = await countLeaks(page);
+        await page.unroute('http://osticket.test/**');
+        await open(page, { html: osticketPage(ticketView(options)) });
+        await settle(page);
+        expect(await countLeaks(page)).toEqual(before);
+        expect(errors).toEqual([]);
+    });
+}
+
 test.describe('PJAX navigation', () => {
     for (const thread of [true, false]) {
         test(`opens the note form, thread.js ${thread ? 'loaded' : 'missing'}`, async ({ page }) => {
@@ -130,6 +215,31 @@ test.describe('PJAX navigation', () => {
             await expectOpen(page, 'note');
         });
     }
+
+    test('swaps the next ticket as well', async ({ page }) => {
+        await open(page);
+        await expectOpen(page, 'note');
+        await pjaxLoad(page, ticketView());
+        await expectNoteFirst(page);
+        await expectOpen(page, 'note');
+    });
+
+    test('works with two plugin instances', async ({ page }) => {
+        await open(page, { html: osticketPage('<p>Dashboard</p>') });
+        await pjaxLoad(page, ticketView({ plugin: 2 }));
+        await expectNoteFirst(page);
+        await expectOpen(page, 'note');
+    });
+
+    test('swaps the tabs when #tasks hides the thread', async ({ page }) => {
+        await open(page, { html: osticketPage('<p>Dashboard</p>') });
+        await pjaxLoad(page, ticketView(), '#tasks');
+        await expectNoteFirst(page);
+        await expect(page.locator('#tasks')).toBeVisible();
+
+        await page.click('#ticket-thread-tab');
+        await expectOpen(page, 'note');
+    });
 
     test('respects #reply', async ({ page }) => {
         await open(page, { html: osticketPage('<p>Dashboard</p>') });
@@ -165,23 +275,46 @@ test.describe('PJAX navigation', () => {
 test('running the script again does not close an open reply form', async ({ page }) => {
     await open(page);
     await settle(page);
-
-    // The event does run the script: it restores the order
-    await page.evaluate(() => {
-        jQuery('#post-reply-tab').parent().prependTo('#response-tabs');
-        jQuery(document).trigger('redraw.staff');
-    });
-    await expectNoteFirst(page);
-
     await page.click('#post-reply-tab');
-    await page.evaluate(() => jQuery(document).trigger('redraw.staff'));
+
+    await page.addScriptTag({ content: pluginScript() });
+    await expectNoteFirst(page);
     await expectOpen(page, 'reply');
 });
 
+test('two plugin instances swap the tabs only once', async ({ page }) => {
+    await open(page, { html: osticketPage(ticketView({ plugin: 2 })) });
+    await expectNoteFirst(page);
+    await expectOpen(page, 'note');
+});
+
+const INCOMPLETE = {
+    'the tabs are hidden': html => html.replace('id="response_options"', 'id="response_options" style="display:none"'),
+    'the reply form is missing': html => html.replace('id="reply"', 'id="other"'),
+    'the note form is missing': html => html.replace('id="note"', 'id="other"'),
+};
+
+for (const [name, change] of Object.entries(INCOMPLETE)) {
+    test(`the tabs stay unchanged when ${name}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', error => errors.push(error));
+        const html = ticketView();
+        expect(change(html)).not.toBe(html);
+        await open(page, { html: osticketPage(change(html)) });
+        await settle(page);
+        await expect(page.locator('#response-tabs > li > a')).toHaveText(['Post Reply', 'Post Internal Note']);
+        expect(errors).toEqual([]);
+    });
+}
+
 test('the tabs stay unchanged without jQuery', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
     await open(page, { html: `<body>${ticketView()}</body>` });
     await expect(page.locator('#response-tabs > li > a')).toHaveText(['Post Reply', 'Post Internal Note']);
     await expect(page.locator('#response-tabs > li.active > a')).toHaveAttribute('href', '#reply');
+    // osTicket's own scripts fail here with "$ is not defined"
+    expect(errors).not.toContain('jQuery is not defined');
 });
 
 test('a ticket without reply permission stays unchanged', async ({ page }) => {

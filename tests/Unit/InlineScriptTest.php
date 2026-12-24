@@ -48,19 +48,6 @@ class InlineScriptTest extends TestCase
 
     /**
      * @test
-     * Verifies inline script contains MutationObserver pattern
-     */
-    public function it_uses_mutation_observer(): void
-    {
-        $script = $this->getInlineScript();
-
-        $this->assertStringContainsString('MutationObserver', $script);
-        $this->assertStringContainsString('observer.observe', $script);
-        $this->assertStringContainsString('disconnect', $script);
-    }
-
-    /**
-     * @test
      * Verifies inline script contains all required DOM element IDs
      */
     public function it_references_required_dom_elements(): void
@@ -85,18 +72,6 @@ class InlineScriptTest extends TestCase
 
     /**
      * @test
-     * Verifies inline script handles visibility check
-     */
-    public function it_checks_element_visibility(): void
-    {
-        $script = $this->getInlineScript();
-
-        // Uses offsetParent for visibility check
-        $this->assertStringContainsString('offsetParent', $script);
-    }
-
-    /**
-     * @test
      * osTicket keeps the active tab on the <li>. A state set by hand on the <a> or the
      * form stays behind and breaks the "Post Internal Note" button (#3).
      */
@@ -108,53 +83,6 @@ class InlineScriptTest extends TestCase
         $this->assertStringNotContainsString('classList', $script);
         $this->assertStringNotContainsString('aria-selected', $script);
         $this->assertStringNotContainsString('style.display', $script);
-    }
-
-    /**
-     * @test
-     * Verifies inline script handles PJAX navigation
-     */
-    public function it_handles_pjax_navigation(): void
-    {
-        $script = $this->getInlineScript();
-
-        $this->assertStringContainsString('pjax:success', $script);
-        $this->assertStringContainsString('reset', $script);
-    }
-
-    /**
-     * @test
-     * Verifies inline script handles legacy osTicket events
-     */
-    public function it_handles_legacy_osticket_events(): void
-    {
-        $script = $this->getInlineScript();
-
-        $this->assertStringContainsString('redraw.staff', $script);
-    }
-
-    /**
-     * @test
-     * Verifies inline script has DOMContentLoaded fallback
-     */
-    public function it_has_dom_content_loaded_fallback(): void
-    {
-        $script = $this->getInlineScript();
-
-        $this->assertStringContainsString('DOMContentLoaded', $script);
-    }
-
-    /**
-     * @test
-     * Verifies inline script has done flag to prevent double execution
-     */
-    public function it_has_done_flag_guard(): void
-    {
-        $script = $this->getInlineScript();
-
-        $this->assertStringContainsString('done: false', $script);
-        $this->assertStringContainsString('this.done = true', $script);
-        $this->assertStringContainsString('if (this.done) return', $script);
     }
 
     /**

@@ -42,18 +42,6 @@ class TabSwapConfig extends PluginConfig {
                     'desc' => $__('When enabled, the Reply and Internal Note tabs will be swapped, making Internal Note the default active tab in ticket view.')
                 ),
                 'default' => true
-            )),
-
-            'installed_version' => new TextboxField(array(
-                'id' => 'installed_version',
-                'label' => $__('Installed Version'),
-                'configuration' => array(
-                    'desc' => $__('Currently installed version (automatically updated)'),
-                    'size' => 10,
-                    'length' => 10,
-                    'disabled' => true // Make field read-only instead of hidden
-                ),
-                'default' => ''
             ))
         );
     }

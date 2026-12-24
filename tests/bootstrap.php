@@ -17,6 +17,11 @@ if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', '/');
 }
 
+// osTicket's translation function
+function __($text) {
+    return $text;
+}
+
 // Mock osTicket classes for testing (order matters!)
 
 class PluginConfig {
@@ -39,8 +44,22 @@ class PluginConfig {
     }
 }
 
+class PluginInstance {
+    public $vars;
+
+    public function __construct($vars) {
+        $this->vars = $vars;
+    }
+}
+
 class Plugin {
     protected $config;
+
+    /** @var PluginInstance[] */
+    public $instances = [];
+
+    /** @var array<string, string> Errors of the update that follows the creation */
+    public $updateErrors = [];
 
     public function __construct() {
         $this->config = new PluginConfig();
@@ -52,6 +71,35 @@ class Plugin {
 
     public function getPluginUrl() {
         return '/include/plugins/tab-swap';
+    }
+
+    public function getName() {
+        return 'Tab Swap';
+    }
+
+    public function getNumInstances() {
+        return count($this->instances);
+    }
+
+    public function isMultiInstance() {
+        return true;
+    }
+
+    public function canAddInstance() {
+        return !$this->getNumInstances() || $this->isMultiInstance();
+    }
+
+    // Like osTicket: does not ask canAddInstance(), and returns the instance even when
+    // the update with the settings failed
+    public function addInstance($vars, &$errors) {
+        if (empty($vars['name'])) {
+            $errors['name'] = 'Name Required';
+            return false;
+        }
+        $instance = new PluginInstance($vars);
+        $this->instances[] = $instance;
+        $errors = array_merge($errors, $this->updateErrors);
+        return $instance;
     }
 }
 
@@ -84,10 +132,6 @@ class Ticket {
 }
 
 class BooleanField {
-    public function __construct($config) {}
-}
-
-class TextboxField {
     public function __construct($config) {}
 }
 
