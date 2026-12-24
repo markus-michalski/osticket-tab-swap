@@ -71,8 +71,7 @@ class InlineScriptTest extends TestCase
             'post-reply-tab',
             'post-note-tab',
             'reply',
-            'note',
-            'response-tabs'
+            'note'
         ];
 
         foreach ($requiredElements as $element) {
@@ -98,13 +97,17 @@ class InlineScriptTest extends TestCase
 
     /**
      * @test
-     * Verifies inline script updates ARIA attributes
+     * osTicket keeps the active tab on the <li>. A state set by hand on the <a> or the
+     * form stays behind and breaks the "Post Internal Note" button (#3).
      */
-    public function it_updates_aria_attributes(): void
+    public function it_leaves_tab_state_to_osticket(): void
     {
         $script = $this->getInlineScript();
 
-        $this->assertStringContainsString('aria-selected', $script);
+        $this->assertStringNotContainsString('className', $script);
+        $this->assertStringNotContainsString('classList', $script);
+        $this->assertStringNotContainsString('aria-selected', $script);
+        $this->assertStringNotContainsString('style.display', $script);
     }
 
     /**

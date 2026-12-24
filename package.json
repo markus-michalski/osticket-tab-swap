@@ -1,0 +1,16 @@
+{
+    "name": "osticket-tab-swap",
+    "private": true,
+    "description": "Development tools for the browser tests",
+    "license": "GPL-2.0-or-later",
+    "scripts": {
+        "test": "playwright test"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.66.1",
+        "jquery": "3.7.0"
+    }
+}
