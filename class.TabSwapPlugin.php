@@ -10,7 +10,7 @@ if (file_exists(__DIR__ . '/config.php')) {
 }
 
 /**
- * Tab Swap Plugin for osTicket 1.18.x
+ * Tab Swap Plugin for osTicket
  *
  * Swaps the order of Reply and Internal Note tabs in ticket view,
  * making Internal Note the default active tab.

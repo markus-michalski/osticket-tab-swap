@@ -53,7 +53,11 @@ class EnableTest extends TestCase
     #[Test]
     public function it_offers_only_the_switch_as_option(): void
     {
-        $this->assertSame(['enabled'], array_keys((new \TabSwapConfig(null))->getOptions()));
+        $config = new \TabSwapConfig(null);
+
+        $this->assertSame(['enabled'], array_keys($config->getOptions()));
+        // The form for a new instance shows the switch turned on
+        $this->assertTrue($config->get('enabled'));
     }
 
     /**

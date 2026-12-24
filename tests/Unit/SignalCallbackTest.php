@@ -2,7 +2,10 @@
 
 namespace TabSwap\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,5 +95,23 @@ class SignalCallbackTest extends TestCase
             $output,
             'Inline script should reference note tab'
         );
+    }
+
+    /**
+     * Runs in its own process, because a constant cannot be removed again
+     */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    #[TestWith(['a"b', '<script data-plugin="tab-swap" nonce="a&quot;b">'])]
+    #[TestWith([false, '<script data-plugin="tab-swap">'])]
+    public function it_prints_the_csp_nonce(mixed $nonce, string $expected): void
+    {
+        define('CSP_NONCE', $nonce);
+
+        ob_start();
+        (new \TabSwapPlugin())->onObjectView(new \Ticket());
+
+        $this->assertStringStartsWith($expected, ob_get_clean());
     }
 }

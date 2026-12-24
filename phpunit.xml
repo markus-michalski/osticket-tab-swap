@@ -17,7 +17,7 @@
             <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
-    <!-- The plugin files, whose deprecations and warnings count as well -->
+    <!-- The plugin's own code, for coverage and to tell its issues from those in vendor/ -->
     <source>
         <include>
             <directory suffix=".php">.</directory>
